@@ -1,0 +1,10 @@
+erDiagram
+  USERS ||--o{ SHIFTS : "is assigned"
+  USERS ||--o{ ATTENDANCE_RECORDS : logs
+  SHIFT_TEMPLATES |o--o{ SHIFTS : "based on"
+  SHIFTS |o--o{ ATTENDANCE_RECORDS : "worked against"
+  USERS { int id PK; text name; text email UK; text password_hash; enum role }
+  SHIFT_TEMPLATES { int id PK; text name UK; time start_time; time end_time; int break_minutes }
+  SHIFTS { int id PK; int user_id FK; int template_id FK; timestamptz starts_at; timestamptz ends_at; int break_minutes }
+  ATTENDANCE_RECORDS { int id PK; int user_id FK; int shift_id FK; timestamptz clock_in; timestamptz clock_out }
+  OVERTIME_RULES { int id PK; text name; int daily_threshold_min; int weekly_threshold_min; numeric multiplier; bool is_active }

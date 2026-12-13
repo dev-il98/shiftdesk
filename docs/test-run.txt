@@ -1,0 +1,71 @@
+Database reset and migrated
+PASS tests/templates.test.ts
+  shift templates
+    ✓ supports create, list, update and delete for managers (125 ms)
+    ✓ rejects bad times, identical start/end and duplicate names (36 ms)
+    ✓ keeps existing shifts (and their break) when a template is deleted (54 ms)
+PASS tests/reports.test.ts
+  overtime report
+    ✓ applies daily then weekly overtime, including a week that spans two months (103 ms)
+    ✓ deducts the shift break from worked time (52 ms)
+    ✓ attributes an overnight shift to the day it started (34 ms)
+    ✓ marks a past shift with no attendance as absent and reports lateness (60 ms)
+    ✓ validates the month and scopes employees to their own data (62 ms)
+  monthly attendance CSV export
+    ✓ returns a CSV with the expected header and one row per employee-day (44 ms)
+    ✓ escapes formula-like names and commas (39 ms)
+    ✓ requires a valid month and only exports an employee's own rows (34 ms)
+  overtime rule configuration
+    ✓ lets an admin publish a new rule that changes the calculation (37 ms)
+PASS tests/shifts.test.ts
+  shift rules and overlap checks
+    ✓ rejects a shift that overlaps an existing one for the same employee (38 ms)
+    ✓ allows back-to-back shifts (one ends exactly when the next starts) (20 ms)
+    ✓ allows the same hours for different employees (26 ms)
+    ✓ builds an overnight shift from a template and checks it against the next morning (30 ms)
+    ✓ validates input (55 ms)
+    ✓ only lets managers and admins create shifts (12 ms)
+    ✓ shows employees only their own shifts, and managers everyone filtered by date (49 ms)
+    ✓ deletes a shift (23 ms)
+PASS tests/attendance.test.ts
+  attendance
+    ✓ clocks in and out, and refuses duplicates (51 ms)
+    ✓ links a clock-in to the shift that is running now (24 ms)
+    ✓ leaves shiftId empty when no shift is near (14 ms)
+    ✓ does not let an employee read someone else's attendance (39 ms)
+    ✓ lets managers add manual records but rejects overlapping ones (56 ms)
+PASS tests/auth.test.ts
+  auth
+    ✓ logs in with valid credentials and never returns the password hash (40 ms)
+    ✓ rejects a wrong password and an unknown email the same way (19 ms)
+    ✓ validates the login body (9 ms)
+    ✓ protects routes and returns the current user (20 ms)
+    ✓ only lets admins create users (30 ms)
+PASS tests/time-csv.unit.test.ts
+  time helpers (company timezone Asia/Kolkata)
+    ✓ builds a same-day shift (2 ms)
+    ✓ rolls an overnight shift into the next day (1 ms)
+    ✓ computes local dates, month ranges and week starts (1 ms)
+  csv helpers
+    ✓ quotes cells containing commas, quotes and newlines
+    ✓ neutralises spreadsheet formulas (1 ms)
+    ✓ leaves numbers and empties alone
+PASS tests/overtime.unit.test.ts
+  workedMinutes
+    ✓ subtracts the unpaid break (1 ms)
+    ✓ never goes negative
+    ✓ handles a shift that crosses midnight (1 ms)
+  calcOvertime
+    ✓ has no overtime exactly at the daily threshold (1 ms)
+    ✓ counts minutes over the daily threshold as overtime (1 ms)
+    ✓ spills into weekly overtime once regular minutes pass 40h (1 ms)
+    ✓ splits a day that crosses the weekly threshold part-way
+    ✓ does not count the same minute as both daily and weekly overtime
+    ✓ resets the weekly count on Monday (1 ms)
+    ✓ merges multiple entries on the same date and sorts by date
+    ✓ returns an empty list for no input (1 ms)
+Test Suites: 7 passed, 7 total
+Tests:       47 passed, 47 total
+Snapshots:   0 total
+Time:        3.698 s, estimated 7 s
+Ran all test suites.

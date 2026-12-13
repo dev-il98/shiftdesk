@@ -1,0 +1,15 @@
+# Local PostgreSQL for development and tests:  docker compose up -d
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: shiftdesk
+      POSTGRES_PASSWORD: shiftdesk
+      POSTGRES_DB: shiftdesk
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # creates the second database the test suite uses
+      - ./docs/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+volumes:
+  pgdata:

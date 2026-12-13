@@ -1,0 +1,59 @@
+digraph ER {
+  graph [rankdir=LR, pad=0.4, nodesep=0.55, ranksep=1.1, fontname="Helvetica", bgcolor="white"];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, color="#44546a", arrowhead=crow, arrowtail=tee, dir=both];
+
+  users [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#44546a">
+    <tr><td bgcolor="#0E6B5C"><font color="white"><b>users</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id &#160;serial</td></tr>
+    <tr><td align="left">name &#160;text</td></tr>
+    <tr><td align="left"><b>UK</b> email &#160;text (case-insensitive)</td></tr>
+    <tr><td align="left">password_hash &#160;text</td></tr>
+    <tr><td align="left">role &#160;enum(admin, manager, employee)</td></tr>
+    <tr><td align="left">created_at &#160;timestamptz</td></tr></table>>];
+
+  shift_templates [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#44546a">
+    <tr><td bgcolor="#3558A8"><font color="white"><b>shift_templates</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id &#160;serial</td></tr>
+    <tr><td align="left"><b>UK</b> name &#160;text</td></tr>
+    <tr><td align="left">start_time &#160;time</td></tr>
+    <tr><td align="left">end_time &#160;time (earlier than start = overnight)</td></tr>
+    <tr><td align="left">break_minutes &#160;int &#8805; 0</td></tr>
+    <tr><td align="left">created_at &#160;timestamptz</td></tr></table>>];
+
+  shifts [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#44546a">
+    <tr><td bgcolor="#6B4C9A"><font color="white"><b>shifts</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id &#160;serial</td></tr>
+    <tr><td align="left"><b>FK</b> user_id &#160;&#8594; users.id</td></tr>
+    <tr><td align="left"><b>FK</b> template_id &#160;&#8594; shift_templates.id (nullable)</td></tr>
+    <tr><td align="left">starts_at &#160;timestamptz</td></tr>
+    <tr><td align="left">ends_at &#160;timestamptz</td></tr>
+    <tr><td align="left">break_minutes &#160;int (copied from template)</td></tr>
+    <tr><td align="left" bgcolor="#FBE9D2">CHECK ends_at &gt; starts_at, max 16 h</td></tr>
+    <tr><td align="left" bgcolor="#FBE9D2">EXCLUDE (user_id =, tstzrange(starts_at, ends_at) &amp;&amp;)</td></tr></table>>];
+
+  attendance_records [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#44546a">
+    <tr><td bgcolor="#9A5407"><font color="white"><b>attendance_records</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id &#160;serial</td></tr>
+    <tr><td align="left"><b>FK</b> user_id &#160;&#8594; users.id</td></tr>
+    <tr><td align="left"><b>FK</b> shift_id &#160;&#8594; shifts.id (nullable)</td></tr>
+    <tr><td align="left">clock_in &#160;timestamptz</td></tr>
+    <tr><td align="left">clock_out &#160;timestamptz (null = still clocked in)</td></tr>
+    <tr><td align="left" bgcolor="#FBE9D2">CHECK clock_out &gt; clock_in</td></tr>
+    <tr><td align="left" bgcolor="#FBE9D2">EXCLUDE (user_id =, tstzrange(clock_in, clock_out) &amp;&amp;)</td></tr></table>>];
+
+  overtime_rules [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#44546a">
+    <tr><td bgcolor="#5B6B66"><font color="white"><b>overtime_rules (configuration, no FKs)</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id &#160;serial</td></tr>
+    <tr><td align="left">name &#160;text</td></tr>
+    <tr><td align="left">daily_threshold_min &#160;int</td></tr>
+    <tr><td align="left">weekly_threshold_min &#160;int</td></tr>
+    <tr><td align="left">multiplier &#160;numeric(4,2)</td></tr>
+    <tr><td align="left">is_active &#160;bool (unique partial index: one active)</td></tr>
+    <tr><td align="left">created_at &#160;timestamptz</td></tr></table>>];
+
+  users -> shifts [label="  is assigned  ", taillabel="1", headlabel="0..N"];
+  users -> attendance_records [label="  logs  ", taillabel="1", headlabel="0..N"];
+  shift_templates -> shifts [label="  based on  ", taillabel="0..1", headlabel="0..N"];
+  shifts -> attendance_records [label="  worked against  ", taillabel="0..1", headlabel="0..N"];
+}
